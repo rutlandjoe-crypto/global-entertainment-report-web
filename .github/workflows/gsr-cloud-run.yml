@@ -2,8 +2,11 @@ name: GSR Entertainment Hourly Update
 
 on:
   workflow_dispatch:
+  push:
+    branches: [master]
+    paths: [".github/workflows/gsr-cloud-run.yml"]
   schedule:
-    - cron: "0 * * * *"
+    - cron: "23 * * * *"
 
 permissions:
   contents: write
@@ -19,6 +22,7 @@ jobs:
 
     env:
       PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
       GSR_DISABLE_SOCIAL_POSTS: "false"
 
     steps:
@@ -120,6 +124,8 @@ jobs:
           fi
       - name: Push changes
         run: |
-          git pull --rebase origin master
+          # Generated runner/log files may remain unstaged; never publish them.
+          git status --short
+          git pull --rebase --autostash origin master
           git push origin HEAD:master
 
