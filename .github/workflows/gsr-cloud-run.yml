@@ -92,22 +92,6 @@ jobs:
       - name: Preserve current Entertainment stories
         run: node scripts/archive-entertainment-editorial.mjs
 
-      - name: Publish latest report to production blob
-        env:
-          GSR_PUSH_TOKEN: ${{ secrets.GSR_PUSH_TOKEN }}
-        run: |
-          if [ -z "${GSR_PUSH_TOKEN:-}" ]; then
-            echo "GSR_PUSH_TOKEN is not configured; skipping production blob publish."
-            exit 0
-          fi
-
-          curl --fail --show-error --silent \
-            --request POST \
-            --header "Authorization: Bearer ${GSR_PUSH_TOKEN}" \
-            --header "Content-Type: application/json" \
-            --data-binary @public/latest_report.json \
-            "https://www.globalentertainmentreport.com/api/push-report"
-
       - name: Stage website files
         run: |
           git add public/latest_report.json public/latest_report.txt public/entertainment-editorial-archive.json latest_report.json latest_report.txt entertainment_report.txt || true
@@ -129,3 +113,18 @@ jobs:
           git pull --rebase --autostash origin master
           git push origin HEAD:master
 
+      - name: Publish production blob after the homepage data push
+        env:
+          GSR_PUSH_TOKEN: ${{ secrets.GSR_PUSH_TOKEN }}
+        run: |
+          if [ -z "${GSR_PUSH_TOKEN:-}" ]; then
+            echo "GSR_PUSH_TOKEN is not configured; skipping production blob publish."
+            exit 0
+          fi
+
+          curl --fail --show-error --silent \
+            --request POST \
+            --header "Authorization: Bearer ${GSR_PUSH_TOKEN}" \
+            --header "Content-Type: application/json" \
+            --data-binary @public/latest_report.json \
+            "https://www.globalentertainmentreport.com/api/push-report"
